@@ -64,7 +64,7 @@
     "yargs": "^15.3.0"
   },
   "devDependencies": {
-    "ava": "^6.4.0",
+    "ava": "^8.6.0",
     "cli-prompts-test": "^0.3.0",
     "cors": "^2.8.1",
     "eslint": "^9.32.0",
