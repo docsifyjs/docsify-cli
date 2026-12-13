@@ -64,15 +64,15 @@
     "yargs": "^15.3.0"
   },
   "devDependencies": {
-    "ava": "^6.4.0",
+    "ava": "^8.6.0",
     "cli-prompts-test": "^0.3.0",
     "cors": "^2.8.1",
     "eslint": "^9.32.0",
     "eslint-config-xo-space": "^0.22.0",
     "execa": "^4.0.0",
     "husky": "^3.1.0",
-    "lint-staged": "^9.5.0",
-    "rimraf": "^3.0.0",
+    "lint-staged": "^17.7.0",
+    "rimraf": "^6.1.5",
     "rollup": "^2.79.2",
     "rollup-plugin-executable": "^1.5.2",
     "standard-version": "^9.0.0"
