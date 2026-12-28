@@ -68,7 +68,7 @@ docsify init [path] [--local false] [--rcMode] [--theme vue] [--plugins]
 Run a server on `localhost` with livereload.
 
 ```shell
-docsify serve [path] [--open false] [--port 3000]
+docsify serve [path] [--open false] [--port 3000] [--dotfiles]
 
 # docsify s [path] [-o false] [-p 3000]
 ```
@@ -88,6 +88,26 @@ docsify serve [path] [--open false] [--port 3000]
   - Type: string
   - Default: `localhost`
   - Description: Choose a host to bind to, defaults to `localhost`.
+
+#### Serving dotfiles
+
+By default, `docsify serve` ignores files whose names start with a dot.
+Use `--dotfiles` to serve them from the site directory.
+
+```shell
+docsify serve docs --dotfiles
+```
+
+For example, to embed `docs/guides/.prettierrc.yaml` in `docs/guides/setup.md`,
+add this line to the Markdown file.
+
+```markdown
+[.prettierrc.yaml](.prettierrc.yaml ":include")
+```
+
+> **Warning** Anyone who can reach the server can request dotfiles, including
+> files you haven't linked to. Check the site directory for sensitive files
+> such as `.env` and `.npmrc` before enabling this option.
 
 ### `generate` command
 

@@ -12,6 +12,7 @@
   "serve.port": "Listen port.",
   "serve.host": "Bind to host.",
   "serve.indexname": "Custom filename instead of index.html to serve by default",
+  "serve.dotfiles": "Serve dotfiles. This may expose sensitive files such as .env.",
   "generate": "Docsify's generators",
   "generate.sidebar": "Generate sidebar file",
   "generate.overwrite": "Allow overwrite generated files",
