@@ -80,10 +80,12 @@ docsify init [path] [--local false] [--rcMode] [--theme vue] [--plugins]
 
 ### `serve` command
 
-Run a server on `localhost` with livereload.
+Preview a site on `localhost` with LiveReload. The server checks for files and
+directory indexes before falling back to the site's main page for History routes.
+For example, `/a/b/` serves `a/b/index.html` when that file exists.
 
 ```shell
-docsify serve [path] [--open false] [--port 3000]
+docsify serve [path] [--open false] [--port 3000] [--base-path /]
 
 # docsify s [path] [-o false] [-p 3000]
 ```
@@ -103,6 +105,21 @@ docsify serve [path] [--open false] [--port 3000]
   - Type: string
   - Default: `localhost`
   - Description: Choose a host to bind to, defaults to `localhost`.
+- `--base-path` option:
+  - Type: string
+  - Default: `/`
+  - Description: Mount the site at a URL prefix such as `/my-project/`.
+
+To preview a GitHub Pages project site, run the following command.
+
+```shell
+docsify serve docs --base-path /my-project --open
+```
+
+This opens `http://localhost:3000/my-project/`. Both `/` and `/my-project`
+redirect there. Requests outside the prefix return 404. Use relative asset
+URLs or include the prefix in absolute paths. The CLI leaves your Docsify
+configuration unchanged.
 
 ### `generate` command
 

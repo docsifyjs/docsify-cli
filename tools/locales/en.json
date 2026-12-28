@@ -11,6 +11,7 @@
   "serve.open": "Open docs in default browser. To explicitly set --open to false you may use --no-open.",
   "serve.port": "Listen port.",
   "serve.host": "Bind to host.",
+  "serve.basepath": "Serve the site under a URL path such as /my-project/.",
   "serve.indexname": "Custom filename instead of index.html to serve by default",
   "generate": "Docsify's generators",
   "generate.sidebar": "Generate sidebar file",
