@@ -17,7 +17,7 @@ test.before('create temp directory', () => {
   fs.mkdirSync(genPath)
 })
 
-test.after('cleanup', () => {
+test.after.always('cleanup', () => {
   fs.rmSync(genPath, {recursive: true})
 })
 
@@ -32,12 +32,19 @@ test('generates docs directory', t => {
   t.true(fs.existsSync(path.join(docsPath, 'index.html')))
 })
 
-test('force generates docs directory with --local flag', async t => {
+test('init --local copies all referenced assets when overwriting a directory', async t => {
+  const localPath = path.join(genPath, 'local')
+  fs.mkdirSync(localPath)
   const {exitCode} = await runPromptWithAnswers(
-    ['init', 'docs', '--local'],
+    ['init', 'local', '--local'],
     ['y', ENTER],
     genPath
   )
   t.is(exitCode, 0)
-  t.true(fs.existsSync(path.join(docsPath, 'vendor')))
+  const html = fs.readFileSync(path.join(localPath, 'index.html'), 'utf8')
+  const assets = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
+  t.is(assets.length, 3)
+  for (const [, asset] of assets) {
+    t.true(fs.statSync(path.join(localPath, asset)).size > 0, asset)
+  }
 })

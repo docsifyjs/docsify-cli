@@ -31,3 +31,18 @@ jobs:
 
       - name: Run e2e tests
         run: npm run test
+
+      - name: Test packaged CLI with Yarn Plug'n'Play
+        if: runner.os == 'Linux'
+        env:
+          YARN_ENABLE_SCRIPTS: 'false'
+          YARN_NODE_LINKER: pnp
+          YARN_PNP_MODE: strict
+        run: |
+          project=$(mktemp -d)
+          archive=$(npm pack --silent --pack-destination "$project")
+          cd "$project"
+          echo '{}' > package.json
+          npx --yes @yarnpkg/cli-dist@3.6.4 add "docsify-cli@file:./$archive"
+          npx --yes @yarnpkg/cli-dist@3.6.4 docsify init docs --local
+          test -s docs/vendor/docsify.js

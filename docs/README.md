@@ -65,12 +65,18 @@ docsify init [path] [--local false] [--rcMode] [--theme vue] [--plugins]
 
 ### `serve` command
 
-Run a server on `localhost` with livereload.
+Preview your site with LiveReload. By default, the site and LiveReload share
+one port. In a dev container, forward only the HTTP port. The browser uses
+the forwarded address for both the page and the WebSocket connection.
 
 ```shell
-docsify serve [path] [--open false] [--port 3000]
+docsify serve [path] [--open false] [--port 3000] [--livereload-port <port>]
 
-# docsify s [path] [-o false] [-p 3000]
+# Share port 3300
+docsify serve docs -p 3300
+
+# Use a separate LiveReload port
+docsify serve docs -p 3300 -P 35729
 ```
 
 - `--open` option:
@@ -83,6 +89,11 @@ docsify serve [path] [--open false] [--port 3000]
   - Type: number
   - Default: `3000`
   - Description: Choose a listen port, defaults to `3000`.
+- `--livereload-port` option:
+  - Shorthand: `-P`
+  - Type: number
+  - Default: Share the HTTP port.
+  - Description: Start LiveReload on a separate port. Use `-P 35729` for the previous default.
 - `--host` option:
   - Shorthand: `-H`
   - Type: string
