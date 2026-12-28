@@ -106,7 +106,7 @@ docsify serve [path] [--open false] [--port 3000]
 
 ### `generate` command
 
-Docsify's generators.
+Generate a single sidebar from the Markdown files in `[path]`. The path defaults to the current directory.
 
 ```shell
 docsify generate [path] [--sidebar _sidebar.md] [--overwrite]
@@ -114,17 +114,32 @@ docsify generate [path] [--sidebar _sidebar.md] [--overwrite]
 # docsify g [path] [-s _sidebar.md] [-o]
 ```
 
+For example, run `docsify generate ./docs` and set `loadSidebar: true` in `docs/index.html`.
+If the directory contains `README.md` and `guide/api/getting-started.md`, the CLI writes the following list to `docs/_sidebar.md`.
+
+```markdown
+- [README](README.md)
+
+- Guide
+  - Api
+    - [Getting Started](guide/api/getting-started.md)
+```
+
+Each directory with Markdown pages becomes a group. The CLI skips `.git`, `node_modules`, symbolic links, `_navbar.md`, `_coverpage.md`, `_sidebar.md` and the selected output file.
+
+After adding, moving or removing pages, run `docsify generate ./docs --overwrite` to rebuild the sidebar. **This replaces the entire file, including any manual edits.**
+
 - `--sidebar` option:
   - Shorthand: `-s`
   - Type: string
   - Default: `_sidebar.md`
-  - Description: Generate sidebar file, defaults to `_sidebar.md`.
+  - Use a custom filename with `--sidebar menu.md` and set `loadSidebar: 'menu.md'` in `index.html`.
 
 - `--overwrite` option:
   - Shorthand: `-o`
   - Type: boolean
   - Default: `false`
-  - Description: Allow to overwrite generated files.
+  - Allow the CLI to replace an existing sidebar.
 
 ## Contributing
 
