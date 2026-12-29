@@ -1,0 +1,102 @@
+name: Release docsify-cli
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'New docsify-cli version (e.g. 5.0.1 or 5.1.0-rc.1)'
+        required: true
+        type: string
+      docsify_version:
+        description: 'Published docsify version (e.g. 5.1.0)'
+        required: true
+        type: string
+
+concurrency:
+  group: docsify-cli-release
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+  DOCSIFY_VERSION: ${{ inputs.docsify_version }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      dist-tag: ${{ steps.check.outputs.dist-tag }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - name: Require master
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::Run this workflow from the master branch."
+          exit 1
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Check versions, Git tags and npm releases
+        id: check
+        run: node tools/check-release.js >> "$GITHUB_OUTPUT"
+
+      - name: Update the docsify dependency and lockfile
+        run: npm install --ignore-scripts --save-prefix='^' "docsify@$DOCSIFY_VERSION"
+
+      - name: Build, update snapshots and changelog, commit and tag
+        env:
+          # AVA normally refuses to write snapshots in CI, including in postbump.
+          AVA_FORCE_CI: not-ci
+        run: |
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "${GITHUB_ACTOR_ID}+${GITHUB_ACTOR}@users.noreply.github.com"
+          npm run release -- --release-as "$VERSION"
+
+      - name: Run lint and tests
+        run: npm test
+
+      - name: Pack the tested release
+        run: npm pack
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          name: docsify-cli-${{ github.run_attempt }}
+          path: docsify-cli-${{ inputs.version }}.tgz
+          if-no-files-found: error
+
+      - name: Push the release commit and tag together
+        run: git push --atomic origin HEAD:refs/heads/master "refs/tags/v$VERSION"
+
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.release.outputs.artifact-id }}
+          merge-multiple: true
+
+      - name: Publish to npm with OIDC
+        env:
+          DIST_TAG: ${{ needs.release.outputs.dist-tag }}
+        run: npm publish "./docsify-cli-$VERSION.tgz" --access public --tag "$DIST_TAG"
