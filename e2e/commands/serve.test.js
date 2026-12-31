@@ -52,6 +52,27 @@ async function connect(t, url) {
   return socket
 }
 
+test('serves nested indexes before falling back to the history router', async t => {
+  const {dir, url, html} = await serve(t, '-p', '0')
+  const nested = path.join(dir, 'a', 'b')
+  fs.mkdirSync(nested, {recursive: true})
+  fs.writeFileSync(path.join(nested, 'index.html'), '<body>Nested docs</body>')
+  const options = {headers: {accept: 'text/html'}, redirect: 'manual'}
+
+  const response = await fetch(url + '/a/b/?lang=en', options)
+  const page = await response.text()
+  t.is(response.status, 200)
+  t.true(page.includes('Nested docs'))
+  t.true(page.includes('src="/livereload.js?snipver=1"'))
+
+  const routes = ['/a/', '/a/b', '/missing/page']
+  await Promise.all(routes.map(async route => {
+    const fallback = await fetch(url + route, options)
+    t.is(fallback.status, 200, route)
+    t.is(await fallback.text(), html, route)
+  }))
+})
+
 test('serves the LiveReload script and WebSocket on the site port', async t => {
   const {dir, url, html} = await serve(t, '-p', '0')
   t.true(html.includes('src="/livereload.js?snipver=1"'))
