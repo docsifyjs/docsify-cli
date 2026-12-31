@@ -15,7 +15,7 @@
   "generate": "docsify 的生成器",
   "generate.sidebar": "生成侧边栏文件",
   "generate.overwrite": "允许覆盖生成的文件",
-  "livereload.port": "设置 livereload 端口",
+  "livereload.port": "为 LiveReload 指定独立端口，默认与 HTTP 服务共用端口。",
   "usage": "例子",
   "version": "当前版本号"
 }

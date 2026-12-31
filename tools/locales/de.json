@@ -11,7 +11,7 @@
   "serve.port": "Listen port.",
   "serve.host": "Bind to host.",
   "serve.indexname": "Custom filename instead of index.html to serve by default",
-  "livereload.port": "livereload Listen port.",
+  "livereload.port": "Separaten Port für LiveReload verwenden. Standardmäßig wird der HTTP-Port genutzt.",
   "usage": "Anwendung",
   "version": "Zeige Versionsnummer an"
 }
